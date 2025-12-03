@@ -103,6 +103,49 @@ namespace RemoteCopy
             }
         }
 
+        public static unsafe IntPtr GetTextUtf8Ptr(out int size)
+        {
+            using (OpenClipboard())
+            {
+                size = 0;
+
+                IntPtr hText = Native.GetClipboardData(Native.CF_UNICODETEXT);
+                if (hText == IntPtr.Zero)
+                    return IntPtr.Zero;
+
+                var pText = Native.GlobalLock(hText);
+                if (pText == IntPtr.Zero)
+                    return IntPtr.Zero;
+
+                int length = 0;
+                unsafe
+                {
+                    int count = 0;
+                    ushort* ptr = (ushort*)pText;
+                    while (ptr[length] != '\0')
+                        count++;
+
+                    length = (count + 1) * 4;
+                }
+
+                nint dst = (nint)NativeMemory.AllocZeroed((nuint)length, 1);
+
+                int n = Native.WideCharToMultiByte(
+                    /*CP_UTF8*/ 65001,
+                    /*WC_ERR_INVALID_CHARS*/ 0x00000080,
+                    pText,
+                    -1,
+                    dst,
+                    size,
+                    IntPtr.Zero,
+                    IntPtr.Zero
+                );
+
+                Native.GlobalUnlock(hText);
+                return dst;
+            }
+        }
+
         public static async Task<string?> GetTextAsync()
         {
             using (await OpenClipboardAsync())
@@ -191,6 +234,38 @@ namespace RemoteCopy
                 {
                     var hGlobal = Marshal.StringToHGlobalUni(text);
                     Native.SetClipboardData(Native.CF_UNICODETEXT, hGlobal);
+                }
+            }
+        }
+
+        public static unsafe void SetTextUtf8Ptr(IntPtr utf8, int size = -1)
+        {
+            using (OpenClipboard())
+            {
+                Native.EmptyClipboard();
+
+                if (utf8 != IntPtr.Zero)
+                {
+                    int len = size + 1;
+
+                    if (size < 0)
+                    {
+                        byte* src = (byte*)utf8;
+                        for (len = 0; src[len - 1] != '\0'; len++) ;
+                        len += 1;
+                    }
+
+                    nint dst = Marshal.AllocHGlobal(len * sizeof(ushort));
+                    int n = Native.MultiByteToWideChar(
+                        /*CP_UTF8*/ 65001,
+                        /*MB_ERR_INVALID_CHARS*/ 0x00000008,
+                        utf8,
+                        -1,
+                        dst,
+                        len
+                    );
+
+                    Native.SetClipboardData(Native.CF_UNICODETEXT, dst);
                 }
             }
         }

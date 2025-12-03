@@ -94,5 +94,25 @@ namespace RemoteCopy.Interop
 
         [LibraryImport("shell32.dll", EntryPoint = "DragQueryFileW", StringMarshalling = StringMarshalling.Utf16)]
         public static partial int DragQueryFile(IntPtr hDrop, int iFile, [Out] char[]? lpszFile, int cch);
+
+        [LibraryImport("kernel32.dll", EntryPoint = "WideCharToMultiByte", SetLastError = true)]
+        public static partial int WideCharToMultiByte(
+            uint CodePage,
+            uint dwFlags,
+            nint lpWideCharStr,
+            int cchWideChar,
+            nint lpMultiByteStr,
+            int cbMultiByte,
+            nint lpDefaultChar,
+            nint lpUsedDefaultChar);
+
+        [LibraryImport("kernel32.dll", EntryPoint = "MultiByteToWideChar", SetLastError = true)]
+        public static partial int MultiByteToWideChar(
+            uint CodePage,
+            uint dwFlags,
+            nint lpMultiByteStr,
+            int cbMultiByte,
+            nint lpWideCharStr,
+            int cchWideChar);
     }
 }
