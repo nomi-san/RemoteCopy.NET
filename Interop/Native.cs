@@ -15,6 +15,11 @@ namespace RemoteCopy.Interop
 
         public const ushort CF_UNICODETEXT = 13;
         public const ushort CF_HDROP = 15;
+        public const ushort CF_BITMAP = 2;
+        public const ushort CF_DIB = 8;
+        public const ushort CF_DIBV5 = 17;
+
+        public static ushort CF_PNG = RegisterClipboardFormatA("PNG");
 
         public static ushort CF_FILECONTENTS = RegisterClipboardFormatA("FileContents");
         public static ushort CF_FILEDESCRIPTORW = RegisterClipboardFormatA("FileGroupDescriptorW");

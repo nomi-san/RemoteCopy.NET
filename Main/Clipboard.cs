@@ -80,6 +80,14 @@ namespace RemoteCopy
             return Native.IsClipboardFormatAvailable(Native.CF_UNICODETEXT);
         }
 
+        public static bool HasImage()
+        {
+            return Native.IsClipboardFormatAvailable(Native.CF_DIBV5) ||
+                   Native.IsClipboardFormatAvailable(Native.CF_DIB) ||
+                   Native.IsClipboardFormatAvailable(Native.CF_BITMAP) ||
+                   Native.IsClipboardFormatAvailable(Native.CF_PNG);
+        }
+
         public static bool HasFiles()
         {
             return Native.IsClipboardFormatAvailable(Native.CF_HDROP);
